@@ -97,11 +97,11 @@ test('stores and removes the API key without exposing it', async () => {
 	assert.equal(storage.snapshot.apiKey, key);
 	assert.equal(storage.snapshot.secondaryLanguage, 'en');
 
-		const settingsView = await extension.views.settings({
-			query: '',
-			state: null,
-			preferences: {},
-		});
+	const settingsView = await extension.views.settings({
+		query: '',
+		state: null,
+		preferences: {},
+	});
 	assert.match(JSON.stringify(settingsView), /Registered/u);
 	assert.equal(JSON.stringify(settingsView).includes(key), false);
 
@@ -195,7 +195,22 @@ test('opens API-key settings instead of contacting Gemini when no key is stored'
 
 test('reports Gemini HTTP, network, and response failures safely', async (t) => {
 	const cases = [
-		{ name: 'invalid key', response: createResponse(401, {}), includes: 'API key' },
+		{
+			name: 'invalid key',
+			response: createResponse(401, {}),
+			includes: 'HTTP 401',
+		},
+		{
+			name: 'access denied',
+			response: createResponse(403, {
+				error: {
+					status: 'PERMISSION_DENIED',
+					details: [{ reason: 'API_KEY_SERVICE_BLOCKED' }],
+				},
+			}),
+			includes: 'HTTP 403',
+			reason: 'API_KEY_SERVICE_BLOCKED',
+		},
 		{ name: 'rate limit', response: createResponse(429, {}), includes: 'rate limit' },
 		{ name: 'server error', response: createResponse(503, {}), includes: 'temporarily' },
 		{ name: 'malformed response', response: createResponse(200, {}), includes: 'translation' },
@@ -215,6 +230,9 @@ test('reports Gemini HTTP, network, and response failures safely', async (t) => 
 			const effect = await extension.actions.translate({ text: 'hello', targetLanguage: null }, {});
 			assert.equal(effect.type, 'toast');
 			assert.match(effect.text, new RegExp(entry.includes, 'u'));
+			if (entry.reason) {
+				assert.match(effect.text, new RegExp(entry.reason, 'u'));
+			}
 			assert.equal(effect.text.includes('test-secret-api-key'), false);
 		});
 	}

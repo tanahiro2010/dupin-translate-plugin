@@ -34,9 +34,36 @@ function makeSystemInstruction(targetLanguage: string | null, settings: Settings
 	].join('\n');
 }
 
-function httpErrorMessage(status: number): string {
-	if (status === 401 || status === 403) {
-		return 'Gemini rejected the API key or access. Check the key in tl _setting.';
+function errorReason(payload: unknown): string | null {
+	if (!isRecord(payload) || !isRecord(payload.error)) {
+		return null;
+	}
+
+	const details = payload.error.details;
+	if (!Array.isArray(details)) {
+		return null;
+	}
+
+	for (const detail of details) {
+		if (!isRecord(detail) || typeof detail.reason !== 'string') {
+			continue;
+		}
+		if (/^[A-Z0-9_]{1,80}$/u.test(detail.reason)) {
+			return detail.reason;
+		}
+	}
+	return null;
+}
+
+function httpErrorMessage(status: number, payload: unknown): string {
+	const reason = errorReason(payload);
+	const reasonHint = reason ? ` Reason: ${reason}.` : '';
+
+	if (status === 401) {
+		return `Gemini returned HTTP 401 (authentication failed). Check the API key in tl _setting.${reasonHint}`;
+	}
+	if (status === 403) {
+		return `Gemini returned HTTP 403 (access denied). Check the key's Gemini API access and the Google project status.${reasonHint}`;
 	}
 	if (status === 429) {
 		return 'Gemini rate limit reached. Wait a little and try again.';
@@ -79,7 +106,13 @@ function extractTranslation(payload: unknown): string | null {
 
 async function readResponse(response: HttpResponse): Promise<TranslationResult> {
 	if (!response.ok) {
-		return { ok: false, message: httpErrorMessage(response.status) };
+		let payload: unknown;
+		try {
+			payload = await response.json();
+		} catch {
+			payload = null;
+		}
+		return { ok: false, message: httpErrorMessage(response.status, payload) };
 	}
 	if (response.truncated) {
 		return { ok: false, message: 'Gemini returned a response that was too large.' };

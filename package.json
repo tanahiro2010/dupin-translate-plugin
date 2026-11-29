@@ -1,10 +1,20 @@
 {
 	"name": "translate",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"private": true,
 	"type": "module",
-	"keywords": ["dupin-extension"],
-	"files": ["dist/", "src/", "tests/", "README.md", "dupin.d.ts", "tsconfig.json", "package-lock.json"],
+	"keywords": [
+		"dupin-extension"
+	],
+	"files": [
+		"dist/",
+		"src/",
+		"tests/",
+		"README.md",
+		"dupin.d.ts",
+		"tsconfig.json",
+		"package-lock.json"
+	],
 	"scripts": {
 		"build": "tsc -p tsconfig.json",
 		"check": "tsc --noEmit -p tsconfig.json",
@@ -22,7 +32,9 @@
 			"http": [
 				{
 					"origin": "https://generativelanguage.googleapis.com",
-					"methods": ["POST"]
+					"methods": [
+						"POST"
+					]
 				}
 			],
 			"storage": {
