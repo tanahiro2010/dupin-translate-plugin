@@ -1,0 +1,12 @@
+{
+	"name": "translate",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"keywords": ["dupin-extension"],
+	"dupin": {
+		"title": "Translate",
+		"keyword": "translate",
+		"icon": "sf:puzzlepiece.extension"
+	}
+}
