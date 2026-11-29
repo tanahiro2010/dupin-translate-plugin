@@ -1,42 +1,174 @@
 {
 	"fixture": 1,
-	"description": "Greets the name typed after the keyword, and Enter copies the greeting.",
+	"description": "Shows the translation action, target-language override and settings command without making a network request.",
 	"environment": {
 		"now": "2026-01-01T09:00:00Z",
 		"seed": 1,
-		"locale": "en-GB",
-		"timeZone": "UTC",
+		"locale": "ja-JP",
+		"timeZone": "Asia/Tokyo",
 		"theme": "dark",
 		"window": {
 			"width": 680,
 			"scale": 2
 		}
 	},
+	"replies": {
+		"consent": {
+			"storage": "allow"
+		}
+	},
 	"steps": [
 		{
-			"query": "Dupin",
+			"query": "hello",
 			"expect": {
 				"rows": [
 					{
 						"actions": [
 							{
-								"copy": "Hello, Dupin!",
-								"title": "Copy"
+								"run": {
+									"action": "translate",
+									"data": {
+										"targetLanguage": null,
+										"text": "hello"
+									}
+								},
+								"title": "Translate"
 							}
 						],
 						"id": "#0",
-						"subtitle": "Enter copies it",
-						"title": "Hello, Dupin!"
+						"subtitle": "Uses your default language pair · Press Enter to translate",
+						"title": "Translate: hello"
 					}
 				],
 				"selected": 0
 			}
 		},
 		{
-			"activate": "Copy",
+			"query": "out:kr こんにちは",
+			"expect": {
+				"rows": [
+					{
+						"actions": [
+							{
+								"run": {
+									"action": "translate",
+									"data": {
+										"targetLanguage": "Korean",
+										"text": "こんにちは"
+									}
+								},
+								"title": "Translate"
+							}
+						],
+						"id": "#0",
+						"subtitle": "Target: Korean · Press Enter to translate",
+						"title": "Translate: こんにちは"
+					}
+				],
+				"selected": 0
+			}
+		},
+		{
+			"query": "_setting",
+			"expect": {
+				"rows": [
+					{
+						"actions": [
+							{
+								"push": {
+									"state": null,
+									"view": "settings"
+								},
+								"title": "Open settings"
+							}
+						],
+						"id": "#0",
+						"subtitle": "Configure API key and languages",
+						"title": "Translate settings"
+					}
+				],
+				"selected": 0
+			}
+		},
+		{
+			"activate": "Open settings",
 			"expect": {
 				"effect": {
-					"copy": "Hello, Dupin!"
+					"push": {
+						"state": null,
+						"view": "settings"
+					}
+				},
+				"rows": [
+					{
+						"actions": [
+							{
+								"push": {
+									"state": null,
+									"view": "apiKey"
+								},
+								"title": "Set API key"
+							}
+						],
+						"id": "#0",
+						"subtitle": "Not registered",
+						"title": "Gemini API key"
+					},
+					{
+						"actions": [
+							{
+								"push": {
+									"state": null,
+									"view": "languages"
+								},
+								"title": "Change languages"
+							}
+						],
+						"id": "#1",
+						"subtitle": "ja ↔ en",
+						"title": "Default languages"
+					},
+					{
+						"actions": [],
+						"id": "#2",
+						"subtitle": "Dupin stores it encrypted. The key is sent to Google when you translate.",
+						"title": "About API key storage"
+					}
+				],
+				"selected": 0,
+				"view": {
+					"depth": 1,
+					"name": "settings",
+					"title": "Open settings",
+					"type": "list"
+				}
+			}
+		},
+		{
+			"activate": "Set API key",
+			"expect": {
+				"effect": {
+					"push": {
+						"state": null,
+						"view": "apiKey"
+					}
+				},
+				"rows": [],
+				"view": {
+					"depth": 2,
+					"fields": [
+						{
+							"id": "apiKey",
+							"required": true,
+							"title": "API key",
+							"type": "text",
+							"value": ""
+						}
+					],
+					"name": "apiKey",
+					"submit": "Save key",
+					"title": "Set API key",
+					"type": "form"
 				}
 			}
 		}

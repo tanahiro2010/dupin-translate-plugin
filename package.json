@@ -4,9 +4,30 @@
 	"private": true,
 	"type": "module",
 	"keywords": ["dupin-extension"],
+	"files": ["dist/", "src/", "tests/", "README.md", "dupin.d.ts", "tsconfig.json", "package-lock.json"],
+	"scripts": {
+		"build": "tsc -p tsconfig.json",
+		"check": "tsc --noEmit -p tsconfig.json",
+		"test": "npm run build && node --test tests/*.test.cjs"
+	},
+	"devDependencies": {
+		"typescript": "5.9.3"
+	},
 	"dupin": {
 		"title": "Translate",
-		"keyword": "translate",
-		"icon": "sf:puzzlepiece.extension"
+		"keyword": "tl",
+		"icon": "sf:puzzlepiece.extension",
+		"main": "dist/index.js",
+		"capabilities": {
+			"http": [
+				{
+					"origin": "https://generativelanguage.googleapis.com",
+					"methods": ["POST"]
+				}
+			],
+			"storage": {
+				"quotaBytes": 4096
+			}
+		}
 	}
 }
